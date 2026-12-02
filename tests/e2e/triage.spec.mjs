@@ -132,6 +132,52 @@ test("при запрете записи в буфер текст можно в�
   expect(await ui.draft.evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd))).toBe(draft);
 });
 
+test("примеры заполняют поле, а сочетание клавиш запускает разбор", async ({ page }) => {
+  await page.goto("/");
+  const ui = form(page);
+  const examples = page.getByRole("group", { name: "Примеры" });
+  let requests = 0;
+  page.on("request", request => {
+    if (request.method() === "POST" && request.url().endsWith("/api/triage")) requests++;
+  });
+  await ui.submit("   ");
+  await expect(ui.input).toHaveAttribute("aria-invalid", "true");
+  await expect(examples).toBeVisible();
+  for (const [index, topic] of ["Доставка", "Цены", "Другое"].entries()) {
+    await examples.getByRole("button", { name: topic }).click();
+    await expect(ui.input).toBeFocused();
+    await expect(ui.input).toHaveValue(/\S/);
+    expect(requests).toBe(index);
+    await ui.input.press("ControlOrMeta+Enter");
+    await expect(ui.topic).toHaveText(topic);
+    expect(requests).toBe(index + 1);
+  }
+  await ui.input.fill("Моё обращение");
+  await expect(examples).toBeHidden();
+  await ui.input.fill("");
+  await expect(examples).toBeVisible();
+});
+
+test("на телефоне можно перейти к ответу и вернуться из справки с сохранённым текстом", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+  const ui = form(page);
+  const jump = page.getByRole("link", { name: "К ответу" });
+  await expect(jump).toBeHidden();
+  await getReady(ui);
+  await jump.click();
+  await expect(ui.draft).toBeFocused();
+  await ui.draft.fill("Уточню время доставки.");
+  const help = page.getByRole("button", { name: "Справка", exact: true });
+  await help.click();
+  const dialog = page.getByRole("dialog", { name: "Как работать с заявкой" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(help).toBeFocused();
+  await expect(ui.draft).toHaveValue("Уточню время доставки.");
+});
+
 for (const outcome of ["успех", "обрыв соединения"]) {
   test(`поздний результат A (${outcome}) сохраняет правки в B`, async ({ page }) => {
     await page.goto("/");

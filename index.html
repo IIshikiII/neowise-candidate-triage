@@ -3,124 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Входящие заявки</title>
-  <style>
-    :root {
-      color-scheme: light;
-      font: 1rem/1.5 system-ui, sans-serif;
-      color: #172a26;
-      background: #eef4f1;
-    }
-
-    * { box-sizing: border-box; }
-
-    body { margin: 0; }
-
-    main {
-      width: min(100% - 2rem, 42rem);
-      margin: clamp(1.25rem, 6vw, 4rem) auto;
-    }
-
-    h1 {
-      margin: 0 0 1.25rem;
-      font-size: clamp(1.75rem, 4vw, 2.5rem);
-      line-height: 1.15;
-      letter-spacing: -.025em;
-    }
-
-    form, .result {
-      padding: clamp(1rem, 4vw, 1.5rem);
-      border: 1px solid #c9d8d1;
-      border-radius: .875rem;
-      background: #fff;
-    }
-
-    .result { margin-top: 1rem; }
-
-    label { display: block; font-weight: 650; }
-
-    textarea {
-      display: block;
-      width: 100%;
-      margin: .5rem 0 0;
-      padding: .75rem;
-      resize: vertical;
-      border: 1px solid #758a82;
-      border-radius: .5rem;
-      background: #fff;
-      color: inherit;
-      font: inherit;
-    }
-
-    textarea:disabled { background: #f0f4f2; }
-
-    textarea[aria-invalid="true"] { border-color: #9c2926; }
-
-    :focus-visible { outline: 3px solid #19715c; outline-offset: 3px; }
-
-    button {
-      min-height: 2.75rem;
-      padding: .5rem 1rem;
-      border: 1px solid transparent;
-      border-radius: .5rem;
-      background: #145746;
-      color: #fff;
-      cursor: pointer;
-      font: inherit;
-      font-weight: 650;
-    }
-
-    form button { margin-top: 1rem; }
-
-    button:hover:not(:disabled) { background: #0c4033; }
-
-    button:disabled {
-      border-color: #c9d8d1;
-      background: #e8efeb;
-      color: #576b63;
-      cursor: default;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: .5rem 1rem;
-      margin-top: 1rem;
-    }
-
-    #message-hint { color: #9c2926; margin: .5rem 0 0; }
-
-    #status, #topic-row { margin: 0 0 .75rem; }
-
-    #topic { font-weight: 650; }
-
-    #copy-status { margin: 0; }
-
-    #message-hint:empty, #status:empty, #copy-status:empty { margin: 0; }
-  </style>
+  <meta name="theme-color" content="#201739">
+  <title>Входящие заявки · Neowise</title>
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <main>
-    <h1>Входящие заявки</h1>
-    <form>
-      <label for="message">Текст заявки</label>
-      <textarea id="message" rows="4" aria-describedby="message-hint"></textarea>
-      <p id="message-hint" aria-live="polite"></p>
-      <button type="submit">Разобрать заявку</button>
-    </form>
-
-    <section class="result" aria-label="Результат разбора">
-      <p id="status" role="status"></p>
-      <p id="topic-row" hidden>Тема: <span id="topic"></span></p>
-      <label for="draft">Черновик ответа</label>
-      <textarea id="draft" rows="5" disabled></textarea>
-      <div class="actions">
-        <button id="copy" type="button" disabled>Скопировать</button>
-        <p id="copy-status" role="status"></p>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="identity">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="wordmark" lang="en">Neowise</span>
+        <span class="product-name">Ассистент менеджера</span>
       </div>
-    </section>
+      <button class="help-button" id="open-help" type="button" aria-haspopup="dialog">
+        <span class="icon icon-help" aria-hidden="true"></span>Справка
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="hero">
+      <img class="hero-art" src="/assets/paper-flight.webp" width="1152" height="576" alt="" fetchpriority="high">
+      <div class="hero-copy">
+        <h1>Входящие <em>заявки</em></h1>
+        <p>Помощник определит тему обращения и&nbsp;предложит ответ клиенту.</p>
+      </div>
+    </header>
+
+    <div class="workbench">
+      <form id="triage-form" class="panel" aria-label="Разбор обращения">
+        <div class="panel-heading">
+          <span class="tile tile-inbox" aria-hidden="true"><span class="icon icon-inbox"></span></span>
+          <h2><label for="message">Текст заявки</label></h2>
+        </div>
+        <div class="panel-body">
+          <textarea id="message" rows="5" placeholder="Вставьте сообщение клиента…" aria-describedby="message-hint"></textarea>
+          <div class="meta-space">
+            <p id="message-hint" class="input-error" aria-live="polite"></p>
+            <div class="examples" role="group" aria-labelledby="examples-label">
+              <span id="examples-label">Примеры</span>
+              <button type="button" data-example="Когда доставят мой заказ?">Доставка</button>
+              <button type="button" data-example="Здравствуйте! Подскажите, пожалуйста, стоимость годовой подписки.">Цены</button>
+              <button type="button" data-example="Как изменить адрес в профиле?">Другое</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-footer">
+          <button type="submit" class="button primary" aria-keyshortcuts="Control+Enter Meta+Enter">
+            Разобрать заявку<span class="icon icon-arrow" aria-hidden="true"></span>
+          </button>
+          <span class="shortcut" aria-hidden="true"><kbd data-modifier>Ctrl</kbd><kbd>↵</kbd></span>
+          <a class="jump-to-reply" href="#draft">К ответу <span aria-hidden="true">↓</span></a>
+        </div>
+      </form>
+
+      <section class="panel result" data-state="idle" aria-label="Результат разбора">
+        <div class="panel-heading">
+          <span class="tile tile-reply" aria-hidden="true"><span class="icon icon-feather"></span></span>
+          <h2><label for="draft">Черновик ответа</label></h2>
+          <span id="topic-row" class="topic-chip" hidden><span class="visually-hidden">Тема — </span><span id="topic"></span></span>
+        </div>
+        <div class="panel-body">
+          <div class="reply-field">
+            <textarea id="draft" rows="5" placeholder="Напишите ответ клиенту…" aria-describedby="status" disabled></textarea>
+            <div class="empty-preview" aria-hidden="true">
+              <span class="paper-stack">
+                <span class="back-sheet"></span>
+                <span class="front-sheet"><span class="paper-lines"></span></span>
+                <span class="paper-stamp"><span class="icon icon-sparkles"></span></span>
+              </span>
+              <span class="empty-caption">Здесь появится черновик</span>
+            </div>
+          </div>
+          <div class="meta-space"><p id="status" class="result-status" role="status"></p></div>
+        </div>
+        <div class="panel-footer">
+          <button id="copy" type="button" class="button secondary" disabled>
+            <span class="icon icon-copy" aria-hidden="true"></span>Скопировать
+          </button>
+          <p id="copy-status" class="copy-status" role="status"></p>
+        </div>
+      </section>
+    </div>
+    <p class="local-note"><span class="icon icon-lock" aria-hidden="true"></span>Текст заявки обрабатывается на этом устройстве.</p>
   </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="help-content">
+      <div class="help-heading">
+        <h2 id="help-title">Как работать с заявкой</h2>
+        <form method="dialog"><button class="close-help" aria-label="Закрыть справку" autofocus><span class="icon icon-close" aria-hidden="true"></span></button></form>
+      </div>
+      <dl>
+        <dt>Разобрать обращение</dt>
+        <dd>Вставьте сообщение или выберите пример. В поле заявки разбор можно запустить сочетанием <kbd data-modifier>Ctrl</kbd> + <kbd>Enter</kbd>.</dd>
+        <dt>Попробовать ручной режим</dt>
+        <dd>Добавьте <code>[timeout]</code> в текст заявки и запустите разбор. В открывшемся редакторе можно написать ответ с нуля.</dd>
+        <dt>Отправить ответ клиенту</dt>
+        <dd>Проверьте текст в редакторе, скопируйте его и отправьте клиенту в вашем канале связи.</dd>
+      </dl>
+    </div>
+  </dialog>
   <script type="module" src="/form.js"></script>
 </body>
 </html>
